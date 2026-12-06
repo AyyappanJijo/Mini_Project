@@ -3,102 +3,237 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>SNEK — Neon Snake Game</title>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <meta name="description" content="SNEK — a neon arcade snake game with levels, bonus fruit, obstacles and three difficulty modes."/>
+  <meta name="theme-color" content="#06050f"/>
+  <title>SNEK — Neon Arcade Snake</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
 
-  <div class="bg-grid"></div>
-  <div class="scanline"></div>
+  <!-- Animated background (shared by both screens) -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow glow-a" aria-hidden="true"></div>
+  <div class="bg-glow glow-b" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
 
-  <div class="container">
+  <!-- ═══════════════════════ LANDING PAGE ═══════════════════════ -->
+  <main id="landing" class="screen active">
 
-    <header>
+    <nav class="nav">
       <div class="logo">SN<span>EK</span></div>
-      <div class="header-stats">
-        <div class="stat-box">
-          <div class="stat-label">SCORE</div>
-          <div class="stat-value" id="score">0</div>
-        </div>
-        <div class="stat-box highlight">
-          <div class="stat-label">BEST</div>
-          <div class="stat-value" id="highScore">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">LEVEL</div>
-          <div class="stat-value" id="level">1</div>
-        </div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How to play</a>
+        <button class="icon-btn" id="soundBtnLanding" title="Toggle sound (M)">🔊</button>
       </div>
-    </header>
+    </nav>
 
-    <div class="game-wrap">
-      <!-- Side panel left -->
-      <div class="side-panel left">
-        <div class="panel-label">CONTROLS</div>
-        <div class="key-grid">
-          <div class="key-row"><kbd>↑</kbd></div>
-          <div class="key-row"><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
-          <div class="key-hint">or WASD</div>
-        </div>
-        <div class="divider"></div>
-        <div class="panel-label">ACTIONS</div>
-        <div class="key-grid">
-          <div class="key-row"><kbd>P</kbd> <span>Pause</span></div>
-          <div class="key-row"><kbd>R</kbd> <span>Restart</span></div>
-        </div>
-      </div>
+    <section class="hero">
+      <div class="hero-text">
+        <div class="badge"><span class="badge-dot"></span> NEON ARCADE EDITION</div>
+        <h1 class="hero-title">EAT. GROW.<br/><span class="grad">SURVIVE.</span></h1>
+        <p class="hero-sub">
+          A modern take on the classic snake. Glowing visuals, bonus fruit, wrap-around mode,
+          obstacle fields and ten speed levels — pick your challenge and beat your best.
+        </p>
 
-      <!-- Canvas -->
-      <div class="canvas-wrap">
-        <canvas id="gameCanvas" width="400" height="400"></canvas>
-
-        <!-- Overlays -->
-        <div class="overlay" id="startOverlay">
-          <div class="overlay-icon">🐍</div>
-          <div class="overlay-title">SNEK</div>
-          <div class="overlay-sub">Press <kbd>SPACE</kbd> or tap to start</div>
-          <button class="btn-start" id="startBtn">START GAME</button>
+        <div class="picker">
+          <div class="picker-label">DIFFICULTY</div>
+          <div class="chip-row" id="diffChips">
+            <button class="chip" data-diff="easy">Easy</button>
+            <button class="chip active" data-diff="normal">Normal</button>
+            <button class="chip" data-diff="hard">Hard</button>
+          </div>
+          <div class="picker-label">WALLS</div>
+          <div class="chip-row" id="modeChips">
+            <button class="chip active" data-mode="walls">Solid walls</button>
+            <button class="chip" data-mode="wrap">Wrap around</button>
+          </div>
+          <div class="picker-hint" id="pickerHint">Balanced speed. Walls are deadly.</div>
         </div>
 
-        <div class="overlay hidden" id="pauseOverlay">
-          <div class="overlay-icon">⏸</div>
-          <div class="overlay-title">PAUSED</div>
-          <div class="overlay-sub">Press <kbd>P</kbd> to resume</div>
-          <button class="btn-start" id="resumeBtn">RESUME</button>
+        <div class="hero-actions">
+          <button class="btn-primary" id="playBtn">▶ PLAY NOW</button>
+          <a class="btn-ghost" href="#how">HOW TO PLAY</a>
         </div>
-
-        <div class="overlay hidden" id="gameOverOverlay">
-          <div class="overlay-icon">💀</div>
-          <div class="overlay-title">GAME OVER</div>
-          <div class="go-score">Score: <span id="finalScore">0</span></div>
-          <div class="go-best" id="newBestMsg" style="display:none">🏆 New High Score!</div>
-          <button class="btn-start" id="restartBtn">PLAY AGAIN</button>
-        </div>
+        <div class="hero-best">Your best on this setup: <b id="landingBest">0</b></div>
       </div>
 
-      <!-- Side panel right -->
-      <div class="side-panel right">
-        <div class="panel-label">SPEED</div>
-        <div class="speed-bar-wrap">
-          <div class="speed-bar" id="speedBar"></div>
+      <div class="hero-visual">
+        <div class="demo-frame">
+          <div class="demo-bar"><i></i><i></i><i></i><span>demo.snek — autopilot</span></div>
+          <canvas id="demoCanvas" width="400" height="400"></canvas>
         </div>
-        <div class="speed-val" id="speedVal">1x</div>
-        <div class="divider"></div>
-        <div class="panel-label">LENGTH</div>
-        <div class="length-val" id="lengthVal">1</div>
-        <div class="divider"></div>
-        <div class="panel-label">STATUS</div>
-        <div class="status-dot" id="statusDot"></div>
-        <div class="status-txt" id="statusTxt">READY</div>
       </div>
-    </div>
+    </section>
 
-    <footer>
-      <div class="footer-tip">Eat 🍎 to grow · Speed increases every 5 points · Don't hit walls or yourself!</div>
+    <section class="section" id="features">
+      <h2 class="section-title">GAME <span class="grad">FEATURES</span></h2>
+      <div class="cards">
+        <article class="card"><div class="card-ico">⚡</div><h3>10 Speed Levels</h3><p>Every 5 fruits the snake speeds up. Survive to level 10 for maximum chaos.</p></article>
+        <article class="card"><div class="card-ico">⭐</div><h3>Bonus Fruit</h3><p>Golden stars appear for a few seconds and give 5 points. Grab them before they vanish.</p></article>
+        <article class="card"><div class="card-ico">🧱</div><h3>Obstacle Field</h3><p>On Hard, crystal blocks spawn as you level up and shrink your safe space.</p></article>
+        <article class="card"><div class="card-ico">🌀</div><h3>Wrap Mode</h3><p>Turn off deadly walls and slip through one edge to appear on the opposite side.</p></article>
+        <article class="card"><div class="card-ico">🏆</div><h3>Saved High Scores</h3><p>A separate best score is stored for every difficulty and wall setting.</p></article>
+        <article class="card"><div class="card-ico">📱</div><h3>Phone Friendly</h3><p>Swipe on the board or use the on-screen D-pad. Works on any screen size.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <h2 class="section-title">HOW TO <span class="grad">PLAY</span></h2>
+      <div class="how-grid">
+        <div class="how-box">
+          <div class="panel-label">MOVE</div>
+          <div class="key-grid">
+            <div class="key-row"><kbd>↑</kbd></div>
+            <div class="key-row"><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+            <div class="key-hint">or W A S D</div>
+          </div>
+        </div>
+        <div class="how-box">
+          <div class="panel-label">ACTIONS</div>
+          <div class="key-grid left">
+            <div class="key-row"><kbd>SPACE</kbd><span>Start</span></div>
+            <div class="key-row"><kbd>P</kbd><span>Pause</span></div>
+            <div class="key-row"><kbd>R</kbd><span>Restart</span></div>
+            <div class="key-row"><kbd>M</kbd><span>Mute</span></div>
+          </div>
+        </div>
+        <div class="how-box">
+          <div class="panel-label">SCORING</div>
+          <ul class="legend">
+            <li><i class="dot food"></i> Fruit <b>+1</b></li>
+            <li><i class="dot bonus"></i> Golden star <b>+5</b></li>
+            <li><i class="dot rock"></i> Crystal block <b>deadly</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>SNEK · built with HTML, CSS &amp; JavaScript</span>
     </footer>
+  </main>
 
-  </div>
+  <!-- ═══════════════════════ GAME SCREEN ═══════════════════════ -->
+  <main id="gameScreen" class="screen">
+    <div class="container">
+
+      <header class="game-header">
+        <div class="header-left">
+          <button class="icon-btn" id="menuBtn" title="Back to menu">⌂</button>
+          <div class="logo small">SN<span>EK</span></div>
+          <div class="mode-tag" id="modeTag">NORMAL · WALLS</div>
+        </div>
+        <div class="header-stats">
+          <div class="stat-box">
+            <div class="stat-label">SCORE</div>
+            <div class="stat-value" id="score">0</div>
+          </div>
+          <div class="stat-box highlight">
+            <div class="stat-label">BEST</div>
+            <div class="stat-value" id="highScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">LEVEL</div>
+            <div class="stat-value" id="level">1</div>
+          </div>
+          <button class="icon-btn" id="soundBtn" title="Toggle sound (M)">🔊</button>
+        </div>
+      </header>
+
+      <div class="game-wrap">
+
+        <!-- Left panel -->
+        <aside class="side-panel left">
+          <div class="panel-label">CONTROLS</div>
+          <div class="key-grid">
+            <div class="key-row"><kbd>↑</kbd></div>
+            <div class="key-row"><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+            <div class="key-hint">or WASD</div>
+          </div>
+          <div class="divider"></div>
+          <div class="panel-label">ACTIONS</div>
+          <div class="key-grid left">
+            <div class="key-row"><kbd>P</kbd><span>Pause</span></div>
+            <div class="key-row"><kbd>R</kbd><span>Restart</span></div>
+            <div class="key-row"><kbd>M</kbd><span>Mute</span></div>
+          </div>
+          <div class="divider"></div>
+          <div class="panel-label">NEXT LEVEL</div>
+          <div class="progress"><div class="progress-fill" id="levelProgress"></div></div>
+          <div class="progress-txt" id="levelProgressTxt">0 / 5</div>
+        </aside>
+
+        <!-- Canvas -->
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="gameCanvas" width="600" height="600"></canvas>
+          <div class="toast" id="toast"></div>
+
+          <div class="overlay" id="startOverlay">
+            <div class="overlay-icon">🐍</div>
+            <div class="overlay-title">READY?</div>
+            <div class="overlay-sub">Press <kbd>SPACE</kbd> or tap to launch</div>
+            <button class="btn-primary" id="startBtn">START GAME</button>
+          </div>
+
+          <div class="overlay hidden" id="pauseOverlay">
+            <div class="overlay-icon">⏸</div>
+            <div class="overlay-title">PAUSED</div>
+            <div class="overlay-sub">Press <kbd>P</kbd> to resume</div>
+            <button class="btn-primary" id="resumeBtn">RESUME</button>
+            <button class="btn-ghost" id="pauseMenuBtn">MAIN MENU</button>
+          </div>
+
+          <div class="overlay hidden" id="gameOverOverlay">
+            <div class="overlay-icon">💀</div>
+            <div class="overlay-title danger">GAME OVER</div>
+            <div class="go-grid">
+              <div><span>SCORE</span><b id="finalScore">0</b></div>
+              <div><span>LEVEL</span><b id="finalLevel">1</b></div>
+              <div><span>LENGTH</span><b id="finalLength">3</b></div>
+            </div>
+            <div class="go-best" id="newBestMsg" style="display:none">🏆 New High Score!</div>
+            <button class="btn-primary" id="restartBtn">PLAY AGAIN</button>
+            <button class="btn-ghost" id="overMenuBtn">MAIN MENU</button>
+          </div>
+        </div>
+
+        <!-- Right panel -->
+        <aside class="side-panel right">
+          <div class="panel-label">SPEED</div>
+          <div class="speed-bar-wrap">
+            <div class="speed-bar" id="speedBar"></div>
+          </div>
+          <div class="speed-val" id="speedVal">1x</div>
+          <div class="divider"></div>
+          <div class="panel-label">LENGTH</div>
+          <div class="length-val" id="lengthVal">3</div>
+          <div class="divider"></div>
+          <div class="panel-label">STATUS</div>
+          <div class="status-dot" id="statusDot"></div>
+          <div class="status-txt" id="statusTxt">READY</div>
+        </aside>
+      </div>
+
+      <!-- Mobile D-pad -->
+      <div class="dpad" id="dpad">
+        <button data-dir="up" aria-label="Up">▲</button>
+        <button data-dir="left" aria-label="Left">◀</button>
+        <button data-dir="pause" aria-label="Pause">❚❚</button>
+        <button data-dir="right" aria-label="Right">▶</button>
+        <button data-dir="down" aria-label="Down">▼</button>
+      </div>
+
+      <footer class="footer-tip">
+        Eat 🍎 to grow · ⭐ gives 5 points · Speed increases every 5 points · Don't hit walls, blocks or yourself!
+      </footer>
+    </div>
+  </main>
 
   <script src="app.js"></script>
 </body>
